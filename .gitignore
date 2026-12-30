@@ -1,0 +1,8 @@
+# Dependencies & build
+node_modules/
+dist/
+
+# Environment secrets (never commit)
+.env
+.env.local
+.env.production
