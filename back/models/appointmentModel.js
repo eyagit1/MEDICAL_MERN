@@ -31,4 +31,14 @@ const appointmentSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// One active appointment per doctor and date, guaranteed by MongoDB itself.
+// Cancelled appointments are not in the index, so their slot is free again.
+appointmentSchema.index(
+  { doctor: 1, date: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: { $in: ["pending", "confirmed", "completed"] } },
+  },
+);
+
 module.exports = mongoose.model("Appointment", appointmentSchema);
