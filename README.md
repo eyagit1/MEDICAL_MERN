@@ -24,8 +24,8 @@ Web application to manage the doctors, patients, appointments and consultation r
 
 ## Roles
 
-- **Patient (`user`)**: fills in a medical file, joins or leaves doctors, books, changes or deletes appointments, reads their own reports.
-- **Administrator (`admin`)**: manages doctors, sees patients, confirms or cancels appointments, writes reports.
+- **Patient (`user`)**: fills in a medical file, joins or leaves doctors, books, changes or deletes appointments, reads their own reports, changes their name and password.
+- **Administrator (`admin`)**: manages doctors, sees and deletes patients, confirms or cancels appointments, writes and edits reports.
 
 Registration always creates a patient. The admin is created by `npm run seed`.
 
@@ -51,8 +51,9 @@ npm run dev     # http://localhost:5173
 | Method | Route | Access |
 |---|---|---|
 | POST | `/api/users/register`, `/api/users/login` | Public |
-| GET | `/api/users/profile` | Logged in |
+| GET, PUT | `/api/users/profile` | Logged in |
 | GET | `/api/users` | Admin |
+| DELETE | `/api/users/:id` | Admin |
 | POST | `/api/files` | Logged in |
 | GET, PUT, DELETE | `/api/files/me` | Logged in |
 | GET | `/api/files` | Admin |
