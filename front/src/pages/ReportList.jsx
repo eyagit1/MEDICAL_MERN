@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import api, { getErrorMessage } from '../services/api';
 import { showSuccess, showError } from '../redux/uiSlice';
@@ -50,6 +51,7 @@ export default function ReportList() {
             </div>
             {user.role === 'admin' && (
               <div className="actions">
+                <Link to={`/reports/${report._id}/edit`} className="btn-secondary">Edit</Link>
                 <button className="btn-danger" onClick={() => handleDelete(report._id)}>Delete</button>
               </div>
             )}

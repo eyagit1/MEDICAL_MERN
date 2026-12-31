@@ -10,6 +10,7 @@ import AppointmentList from './pages/AppointmentList';
 import ReportList from './pages/ReportList';
 import ReportForm from './pages/ReportForm';
 import MyFile from './pages/MyFile';
+import Profile from './pages/Profile';
 import PatientList from './pages/PatientList';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -30,12 +31,14 @@ export default function App() {
         <Route path="appointments" element={<ProtectedRoute><AppointmentList /></ProtectedRoute>} />
         <Route path="reports" element={<ProtectedRoute><ReportList /></ProtectedRoute>} />
         <Route path="my-file" element={<ProtectedRoute><MyFile /></ProtectedRoute>} />
+        <Route path="profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
         {/* Administrators */}
         <Route path="doctors/new" element={<ProtectedRoute adminOnly><DoctorForm /></ProtectedRoute>} />
         <Route path="doctors/:id/edit" element={<ProtectedRoute adminOnly><DoctorForm /></ProtectedRoute>} />
         <Route path="patients" element={<ProtectedRoute adminOnly><PatientList /></ProtectedRoute>} />
-        <Route path="appointments/:id/report" element={<ProtectedRoute adminOnly><ReportForm /></ProtectedRoute>} />
+        <Route path="appointments/:appointmentId/report" element={<ProtectedRoute adminOnly><ReportForm /></ProtectedRoute>} />
+        <Route path="reports/:reportId/edit" element={<ProtectedRoute adminOnly><ReportForm /></ProtectedRoute>} />
 
         <Route path="*" element={<NotFound />} />
       </Route>

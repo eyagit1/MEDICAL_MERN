@@ -32,7 +32,10 @@ export default function Navbar() {
           </button>
 
           {user ? (
-            <button className="nav-link" onClick={handleLogout}>Logout ({user.name})</button>
+            <>
+              <NavLink to="/profile" className="nav-link">{user.name}</NavLink>
+              <button className="nav-link" onClick={handleLogout}>Logout</button>
+            </>
           ) : (
             <NavLink to="/login" className="nav-link">Login</NavLink>
           )}

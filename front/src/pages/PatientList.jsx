@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import api, { getErrorMessage } from '../services/api';
+import { showSuccess, showError } from '../redux/uiSlice';
 
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const loadData = async () => {
@@ -22,6 +25,17 @@ export default function PatientList() {
     };
     loadData();
   }, []);
+
+  const handleDelete = async (patient) => {
+    if (!window.confirm(`Delete ${patient.name} and their medical file?`)) return;
+    try {
+      await api.delete(`/users/${patient._id}`);
+      setPatients(patients.filter((item) => item._id !== patient._id));
+      dispatch(showSuccess('Patient deleted'));
+    } catch (err) {
+      dispatch(showError(getErrorMessage(err)));
+    }
+  };
 
   return (
     <div>
@@ -48,6 +62,9 @@ export default function PatientList() {
                 ) : (
                   <p>No medical file yet.</p>
                 )}
+              </div>
+              <div className="actions">
+                <button className="btn-danger" onClick={() => handleDelete(patient)}>Delete</button>
               </div>
             </div>
           );

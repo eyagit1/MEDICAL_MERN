@@ -1,22 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import api, { getErrorMessage } from '../services/api';
 import { showSuccess } from '../redux/uiSlice';
 
+// /appointments/:appointmentId/report creates, /reports/:reportId/edit updates
 export default function ReportForm() {
-  const { id } = useParams(); // id of the appointment
+  const { appointmentId, reportId } = useParams();
   const [diagnosis, setDiagnosis] = useState('');
   const [treatment, setTreatment] = useState('');
   const [error, setError] = useState('');
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (!reportId) return;
+    api
+      .get(`/reports/${reportId}`)
+      .then((res) => {
+        setDiagnosis(res.data.diagnosis);
+        setTreatment(res.data.treatment);
+      })
+      .catch((err) => setError(getErrorMessage(err)));
+  }, [reportId]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setError('');
-      await api.post('/reports', { appointmentId: id, diagnosis, treatment });
+      if (reportId) {
+        await api.put(`/reports/${reportId}`, { diagnosis, treatment });
+      } else {
+        await api.post('/reports', { appointmentId, diagnosis, treatment });
+      }
       dispatch(showSuccess('Report saved'));
       navigate('/reports');
     } catch (err) {

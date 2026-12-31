@@ -5,9 +5,12 @@ import api, { getErrorMessage } from '../services/api';
 import { showSuccess, showError } from '../redux/uiSlice';
 import AppointmentForm from '../components/AppointmentForm';
 
+const STATUSES = ['all', 'pending', 'confirmed', 'cancelled', 'completed'];
+
 export default function AppointmentList() {
   const user = useSelector((state) => state.auth.user);
   const [appointments, setAppointments] = useState([]);
+  const [status, setStatus] = useState('all');
   const [editedId, setEditedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -29,10 +32,10 @@ export default function AppointmentList() {
     loadAppointments();
   }, []);
 
-  const handleStatus = async (id, status) => {
+  const handleStatus = async (id, newStatus) => {
     try {
-      await api.put(`/appointments/${id}/status`, { status });
-      dispatch(showSuccess(`Appointment ${status}`));
+      await api.put(`/appointments/${id}/status`, { status: newStatus });
+      dispatch(showSuccess(`Appointment ${newStatus}`));
       loadAppointments();
     } catch (err) {
       dispatch(showError(getErrorMessage(err)));
@@ -61,15 +64,32 @@ export default function AppointmentList() {
     }
   };
 
+  const visibleAppointments = appointments.filter(
+    (appointment) => status === 'all' || appointment.status === status
+  );
+
   return (
     <div>
       <h1>{isAdmin ? 'All appointments' : 'My appointments'}</h1>
+
+      <div className="actions">
+        {STATUSES.map((item) => (
+          <button
+            key={item}
+            className={item === status ? 'btn-primary' : 'btn-secondary'}
+            onClick={() => setStatus(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
       {loading && <p>Loading...</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && !error && appointments.length === 0 && <p className="muted">No appointment yet.</p>}
+      {!loading && !error && visibleAppointments.length === 0 && <p className="muted">No appointment found.</p>}
 
       <div className="card-grid">
-        {appointments.map((appointment) => (
+        {visibleAppointments.map((appointment) => (
           <div key={appointment._id} className="card">
             <div>
               <span className={`badge badge-${appointment.status}`}>{appointment.status}</span>
